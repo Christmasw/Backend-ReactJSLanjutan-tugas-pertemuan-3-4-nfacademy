@@ -7,58 +7,54 @@ use App\Models\Genre;
 
 class GenreController extends Controller
 {
-    // ✅ SHOW
-    public function show($id)
+    public function index()
     {
-        $genre = Genre::find($id);
+        $genres = Genre::all();
 
-        if (!$genre) {
-            return response()->json([
-                'message' => 'Genre not found'
-            ], 404);
-        }
-
+        return response()->json([
+            'status' => 'success',
+            'data' => $genres
+        ]);
+    }
+    public function show(Genre $genre)
+    {
         return response()->json($genre);
     }
 
-    // ✅ UPDATE
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required'
+        ]);
+
+        $genre = Genre::create($request->all());
+
+        return response()->json($genre, 201);
+    }
+
     public function update(Request $request, $id)
     {
         $genre = Genre::find($id);
 
         if (!$genre) {
-            return response()->json([
-                'message' => 'Genre not found'
-            ], 404);
+            return response()->json(['message' => 'Genre tidak ditemukan'], 404);
         }
 
-        $validated = $request->validate([
-            'name' => 'required'
-        ]);
+        $genre->update($request->all());
 
-        $genre->update($validated);
-
-        return response()->json([
-            'message' => 'Genre updated',
-            'data' => $genre
-        ]);
+        return response()->json($genre);
     }
 
-    // ✅ DESTROY
     public function destroy($id)
     {
         $genre = Genre::find($id);
 
         if (!$genre) {
-            return response()->json([
-                'message' => 'Genre not found'
-            ], 404);
+            return response()->json(['message' => 'Genre tidak ditemukan'], 404);
         }
 
         $genre->delete();
 
-        return response()->json([
-            'message' => 'Genre deleted'
-        ]);
+        return response()->json(['message' => 'Genre berhasil dihapus']);
     }
 }

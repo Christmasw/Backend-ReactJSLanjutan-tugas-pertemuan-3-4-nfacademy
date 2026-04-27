@@ -4,63 +4,59 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Author;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class AuthorController extends Controller
 {
-    // ✅ SHOW
-    public function show($id)
+    public function index()
     {
-        $author = Author::find($id);
+        $authors = Author::all();
 
-        if (!$author) {
-            return response()->json([
-                'message' => 'Author not found'
-            ], 404);
-        }
-
+        return response()->json([
+            'status' => 'success',
+            'data' => $authors
+        ]);
+    }
+    public function show(Author $author)
+    {
         return response()->json($author);
     }
 
-    // ✅ UPDATE
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required'
+        ]);
+
+        $author = Author::create($request->all());
+
+        return response()->json($author, 201);
+    }
+
     public function update(Request $request, $id)
     {
         $author = Author::find($id);
 
         if (!$author) {
-            return response()->json([
-                'message' => 'Author not found'
-            ], 404);
+            return response()->json(['message' => 'Author tidak ditemukan'], 404);
         }
 
-        $validated = $request->validate([
-            'name' => 'required',
-            'photo' => 'nullable',
-            'bio' => 'nullable'
-        ]);
+        $author->update($request->all());
 
-        $author->update($validated);
-
-        return response()->json([
-            'message' => 'Author updated',
-            'data' => $author
-        ]);
+        return response()->json($author);
     }
 
-    // ✅ DESTROY
     public function destroy($id)
     {
         $author = Author::find($id);
 
         if (!$author) {
-            return response()->json([
-                'message' => 'Author not found'
-            ], 404);
+            return response()->json(['message' => 'Author tidak ditemukan'], 404);
         }
 
         $author->delete();
 
-        return response()->json([
-            'message' => 'Author deleted'
-        ]);
+        return response()->json(['message' => 'Author berhasil dihapus']);
     }
 }
