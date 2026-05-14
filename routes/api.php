@@ -5,6 +5,7 @@ use App\Http\Controllers\GenreController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Http\Controllers\AuthController;
 
 // PUBLIC ROUTES
 Route::get('/authors', [AuthorController::class, 'index']);
@@ -12,6 +13,8 @@ Route::get('/authors/{author}', [AuthorController::class, 'show']);
 
 Route::get('/genres', [GenreController::class, 'index']);
 Route::get('/genres/{genre}', [GenreController::class, 'show']);
+
+Route::post('/register', [AuthController::class, 'register']);
 
 // // ADMIN ONLY
 Route::post('/login', function (Request $request) {
@@ -24,7 +27,8 @@ Route::post('/login', function (Request $request) {
     $token = $user->createToken('api-token')->plainTextToken;
 
     return response()->json([
-        'token' => $token
+        'token' => $token,
+        'role' => $user->role
     ]);
 });
 
